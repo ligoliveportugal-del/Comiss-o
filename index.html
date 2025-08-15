@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CALCULADORA PARA AGENTES</title>
+<style>
+    :root { --bg:#f0f2f5; --card:#ffffff; --text:#333; --muted:#777; --primary:#4facfe; }
+    * { box-sizing: border-box; }
+    body {
+        font-family: Arial, Helvetica, sans-serif;
+        background: var(--bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 24px;
+    }
+    .calculadora {
+        background: var(--card);
+        width: 420px;
+        max-width: 100%;
+        padding: 22px;
+        border-radius: 14px;
+        box-shadow: 0 8px 24px rgba(0,0,0,.08);
+    }
+    h2 { margin: 0 0 8px; color: var(--text); text-align: center; }
+    .logo {
+        display: block;
+        max-width: 140px;
+        margin: 0 auto 10px auto;
+    }
+    p.desc { margin: 0 0 18px; color: var(--muted); font-size: 14px; text-align: center; }
+    label { display:block; margin: 14px 0 6px; font-weight: 700; color: var(--text); }
+    textarea, input[type="text"], input[type="number"] {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #dcdcdc;
+        border-radius: 10px;
+        font-size: 16px;
+        outline: none;
+    }
+    textarea { min-height: 96px; resize: vertical; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .readonly {
+        background: #f8f9fb;
+        color: #111;
+        font-weight: 700;
+    }
+    .totais { margin-top: 16px; padding: 10px 12px; background:#f7fbff; border:1px dashed #cfe8ff; border-radius:10px; }
+    .totais div { display:flex; justify-content: space-between; margin: 4px 0; }
+    .footer { text-align:center; margin-top: 16px; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="calculadora">
+    <img src="logo.png" alt="Logo" class="logo">
+    <h2>CALCULADORA PARA AGENTES</h2>
+    <p class="desc">Preencha os campos abaixo. Os resultados actualizam automaticamente.</p>
+
+    <label for="listaHosts">1) Some aqui os valores dos hosts com presente ≥ 15.000 evitando os números após a vírgula</label>
+    <textarea id="listaHosts" placeholder="Ex.: 15000, 16000  20000; 17550&#10;Pode separar por vírgula, espaço, ponto e vírgula ou nova linha."></textarea>
+    <div class="hint">Aceita vários valores. A calculadora soma automaticamente.</div>
+
+    <div class="totais">
+        <div><span>Total dos hosts (Campo 1):</span><strong id="totalHosts">0,00</strong></div>
+    </div>
+
+    <label for="campo2">2) RESULTADO</label>
+    <input id="campo2" type="text" class="readonly" readonly>
+
+    <label for="campo3">3) Coloque aqui o valor de adiantamento recebido (em dólar)</label>
+    <input id="campo3" type="number" step="0.01" placeholder="0,00">
+
+    <label for="campo4">4) Resultado Final: Campo 2 − Campo 3</label>
+    <input id="campo4" type="text" class="readonly" readonly>
+
+    <div class="footer">© Calculadora para Agentes</div>
+</div>
+
+<script>
+function parseMultiNumbers(text) {
+    const tokens = text.split(/[\s,;]+/).filter(Boolean);
+    let soma = 0;
+    for (const t of tokens) {
+        const norm = t.replace(',', '.').replace(/[^\d.\-]/g, '');
+        const n = parseFloat(norm);
+        if (!isNaN(n)) soma += Math.trunc(n); // evita números após a vírgula
+    }
+    return soma;
+}
+
+function formatNumber(n) {
+    if (!isFinite(n)) return '0,00';
+    return n.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function recalcular() {
+    const lista = document.getElementById('listaHosts').value;
+    const campo3 = parseFloat((document.getElementById('campo3').value || '').replace(',', '.')) || 0;
+
+    const totalHosts = parseMultiNumbers(lista);
+    const campo2 = (totalHosts / 950) * 0.2;
+    const campo4 = campo2 - campo3;
+
+    document.getElementById('totalHosts').textContent = formatNumber(totalHosts);
+    document.getElementById('campo2').value = formatNumber(campo2);
+    document.getElementById('campo4').value = formatNumber(campo4);
+}
+
+document.getElementById('listaHosts').addEventListener('input', recalcular);
+document.getElementById('campo3').addEventListener('input', recalcular);
+
+recalcular();
+</script>
+</body>
+</html>
